@@ -1,10 +1,12 @@
+
 name: Build Bullet Storm Flyer APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Bullet-Storm-Flyer-Landscape-Fullscreen-Only-Update.zip'
+      - 'Bullet-Storm-Flyer-Joystick-Background-Update.zip'
+      - 'Bullet-Storm-Flyer-3-File-Patch-Landscape-Fullscreen-Pause-06Dec2026.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -13,15 +15,22 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Extract Android-ready project
         run: |
-          test -f Bullet-Storm-Flyer-Landscape-Fullscreen-Only-Update.zip
-          mkdir source
-          unzip -q Bullet-Storm-Flyer-Landscape-Fullscreen-Only-Update.zip -d source
+          set -e
+          test -f Bullet-Storm-Flyer-Joystick-Background-Update.zip
+          test -f Bullet-Storm-Flyer-3-File-Patch-Landscape-Fullscreen-Pause-06Dec2026.zip
+          mkdir -p source
+          unzip -q Bullet-Storm-Flyer-Joystick-Background-Update.zip -d source
+          unzip -o -q Bullet-Storm-Flyer-3-File-Patch-Landscape-Fullscreen-Pause-06Dec2026.zip -d source
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/index.css
+          test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -55,6 +64,10 @@ jobs:
       - name: Create Android project
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         run: pnpm exec cap add android
+
+      - name: Configure Landscape Fullscreen
+        working-directory: source/Bullet-Storm-Flyer
+        run: python3 scripts/set_android_landscape.py
 
       - name: Sync Android project
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
