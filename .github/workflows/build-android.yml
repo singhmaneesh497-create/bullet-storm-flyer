@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-09DEC2026.zip'
+      - 'Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -22,9 +22,9 @@ jobs:
       - name: Extract Android-ready project
         run: |
           set -e
-          test -f Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-09DEC2026.zip
+          test -f Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip
           mkdir -p source
-          unzip -q Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-09DEC2026.zip -d source
+          unzip -q Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip -d source
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/index.css
           test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
