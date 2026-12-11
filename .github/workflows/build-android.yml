@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip'
+      - 'Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -22,11 +22,11 @@ jobs:
       - name: Extract Android-ready project
         run: |
           set -e
-          test -f Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip
+          test -f Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip
           mkdir -p source
-          unzip -q Bullet-Storm-Flyer-ADMOB-REWARDED-INTERSTITIAL-10DEC2026.zip -d source
+          unzip -q Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip -d source
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/index.tsx
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
-          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/index.css
           test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
           test -f source/Bullet-Storm-Flyer/scripts/set_admob_config.py
 
@@ -65,7 +65,7 @@ jobs:
 
       - name: Configure AdMob
         working-directory: source/Bullet-Storm-Flyer
-        run: python3 scripts/set_admob_config.py artifacts/angry-birds-shooter/android/app/src/main
+        run: python3 scripts/set_admob_config.py artifacts/angry-birds-shooter/android
 
       - name: Configure Landscape Fullscreen
         working-directory: source/Bullet-Storm-Flyer
