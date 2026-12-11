@@ -25,7 +25,7 @@ jobs:
           test -f Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip
           mkdir -p source
           unzip -q Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip -d source
-          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/index.tsx
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/main.tsx
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
           test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
           test -f source/Bullet-Storm-Flyer/scripts/set_admob_config.py
@@ -65,7 +65,7 @@ jobs:
 
       - name: Configure AdMob
         working-directory: source/Bullet-Storm-Flyer
-        run: python3 scripts/set_admob_config.py artifacts/angry-birds-shooter/android
+        run: python3 scripts/set_admob_config.py artifacts/angry-birds-shooter/android/app/src/main
 
       - name: Configure Landscape Fullscreen
         working-directory: source/Bullet-Storm-Flyer
