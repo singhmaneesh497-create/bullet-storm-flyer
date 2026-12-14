@@ -4,8 +4,9 @@ name: Build Bullet Storm Flyer APK
 on:
   workflow_dispatch:
   push:
+    branches: [game-development]
     paths:
-      - 'Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip'
+      - 'Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -22,13 +23,12 @@ jobs:
       - name: Extract Android-ready project
         run: |
           set -e
-          test -f Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip
+          test -f Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip
           mkdir -p source
-          unzip -q Bullet-Storm-Flyer-ICE-FREEZE-RESUME-FIX-11DEC2026.zip -d source
+          unzip -q Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip -d source
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/main.tsx
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
           test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
-          test -f source/Bullet-Storm-Flyer/scripts/set_admob_config.py
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -63,13 +63,9 @@ jobs:
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         run: pnpm exec cap add android
 
-      - name: Configure AdMob
-        working-directory: source/Bullet-Storm-Flyer
-        run: python3 scripts/set_admob_config.py artifacts/angry-birds-shooter/android/app/src/main
-
       - name: Configure Landscape Fullscreen
         working-directory: source/Bullet-Storm-Flyer
-        run: python3 scripts/set_android_landscape.py
+        run: python3 scripts/set_android_landscape.py artifacts/angry-birds-shooter/android/app/src/main/AndroidManifest.xml
 
       - name: Sync Android project
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
@@ -82,7 +78,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bullet-Storm-Flyer-APK
+          name: Bullet-Storm-Flyer-ITCHIO-NO-ADS-APK
           path: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
