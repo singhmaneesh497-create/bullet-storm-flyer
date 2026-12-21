@@ -4,9 +4,10 @@ name: Build Bullet Storm Flyer APK
 on:
   workflow_dispatch:
   push:
-    branches: [game-development]
+    branches:
+      - game-development
     paths:
-      - 'Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip'
+      - 'Bullet-Storm-Flyer-SOURCE-LAUNCHER-FIX-DEC-21-2026.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -20,15 +21,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android-ready project
+      - name: Extract updated game source
         run: |
           set -e
-          test -f Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip
+          ZIP="Bullet-Storm-Flyer-SOURCE-LAUNCHER-FIX-DEC-21-2026.zip"
+          test -f "$ZIP"
           mkdir -p source
-          unzip -q Bullet-Storm-Flyer-ITCHIO-NO-ADS.zip -d source
-          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/main.tsx
-          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/src/pages/Game.tsx
-          test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
+          unzip -q "$ZIP" -d source
+          test -f source/Bullet-Storm-Flyer/pnpm-lock.yaml
+          test -f source/Bullet-Storm-Flyer/scripts/generate_android_icons.py
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -52,24 +54,46 @@ jobs:
         working-directory: source/Bullet-Storm-Flyer
         run: pnpm install --no-frozen-lockfile
 
-      - name: Build game
+      - name: Build web game
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         env:
           PORT: '5000'
           BASE_PATH: './'
         run: pnpm exec vite build --config vite.config.ts
 
-      - name: Create Android project
+      - name: Generate Android project
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         run: pnpm exec cap add android
 
-      - name: Configure Landscape Fullscreen
-        working-directory: source/Bullet-Storm-Flyer
-        run: python3 scripts/set_android_landscape.py artifacts/angry-birds-shooter/android/app/src/main/AndroidManifest.xml
+      - name: Configure landscape fullscreen
+        run: |
+          python3 source/Bullet-Storm-Flyer/scripts/set_android_landscape.py \
+            source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/AndroidManifest.xml
 
       - name: Sync Android project
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         run: pnpm exec cap sync android
+
+      - name: Install icon tooling
+        run: python3 -m pip install --quiet Pillow
+
+      - name: Apply custom launcher icon
+        run: |
+          python3 source/Bullet-Storm-Flyer/scripts/generate_android_icons.py \
+            --icon source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png \
+            --res source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res
+
+      - name: Verify launcher icon resources
+        run: |
+          RES="source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res"
+          test -f "$RES/mipmap-mdpi/ic_launcher.png"
+          test -f "$RES/mipmap-hdpi/ic_launcher.png"
+          test -f "$RES/mipmap-xhdpi/ic_launcher.png"
+          test -f "$RES/mipmap-xxhdpi/ic_launcher.png"
+          test -f "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          test -f "$RES/drawable-nodpi/ic_launcher_foreground.png"
+          test ! -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
 
       - name: Build debug APK
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android
@@ -78,7 +102,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bullet-Storm-Flyer-ITCHIO-NO-ADS-APK
+          name: Bullet-Storm-Flyer-APK
           path: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
