@@ -7,7 +7,7 @@ on:
     branches:
       - game-development
     paths:
-      - 'Bullet-Storm-Flyer-SOURCE-LAUNCHER-FIX-DEC-21-2026.zip'
+      - 'Bullet-Storm-Flyer-SOURCE-LAUNCHER-OVERRIDE-FIX-DEC-22-2026.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -24,10 +24,11 @@ jobs:
       - name: Extract updated game source
         run: |
           set -e
-          ZIP="Bullet-Storm-Flyer-SOURCE-LAUNCHER-FIX-DEC-21-2026.zip"
+          ZIP="Bullet-Storm-Flyer-SOURCE-LAUNCHER-OVERRIDE-FIX-DEC-22-2026.zip"
           test -f "$ZIP"
           mkdir -p source
           unzip -q "$ZIP" -d source
+
           test -f source/Bullet-Storm-Flyer/pnpm-lock.yaml
           test -f source/Bullet-Storm-Flyer/scripts/generate_android_icons.py
           test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png
@@ -77,23 +78,51 @@ jobs:
       - name: Install icon tooling
         run: python3 -m pip install --quiet Pillow
 
-      - name: Apply custom launcher icon
+      - name: Generate custom launcher icons
         run: |
           python3 source/Bullet-Storm-Flyer/scripts/generate_android_icons.py \
             --icon source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png \
             --res source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res
 
-      - name: Verify launcher icon resources
+      - name: Set unique adaptive launcher foreground
         run: |
+          set -e
           RES="source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res"
+
+          mkdir -p "$RES/drawable-nodpi"
+          mkdir -p "$RES/mipmap-anydpi-v26"
+
+          cp "$RES/drawable-nodpi/ic_launcher_foreground.png" \
+             "$RES/drawable-nodpi/ic_launcher_custom_foreground.png"
+
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_custom_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" \
+             "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+      - name: Verify custom launcher configuration
+        run: |
+          set -e
+          RES="source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res"
+
           test -f "$RES/mipmap-mdpi/ic_launcher.png"
           test -f "$RES/mipmap-hdpi/ic_launcher.png"
           test -f "$RES/mipmap-xhdpi/ic_launcher.png"
           test -f "$RES/mipmap-xxhdpi/ic_launcher.png"
           test -f "$RES/mipmap-xxxhdpi/ic_launcher.png"
+          test -f "$RES/drawable-nodpi/ic_launcher_custom_foreground.png"
           test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          test -f "$RES/drawable-nodpi/ic_launcher_foreground.png"
-          test ! -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
+
+          grep -q 'ic_launcher_custom_foreground' \
+            "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+
+          echo "Custom launcher icon resources verified."
 
       - name: Build debug APK
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android
