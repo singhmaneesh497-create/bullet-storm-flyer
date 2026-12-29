@@ -2,6 +2,7 @@ name: Build Bullet Storm Flyer APK
 
 on:
   workflow_dispatch:
+
   push:
     branches:
       - game-development
@@ -20,13 +21,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract latest game source
+      - name: Extract updated game source
         run: |
           set -e
+
           ZIP="Bullet-Storm-Flyer-20-BACKGROUNDS-4SEC-LOADING.zip"
+
           test -f "$ZIP"
           mkdir -p source
           unzip -q "$ZIP" -d source
+
+          test -f source/Bullet-Storm-Flyer/pnpm-lock.yaml
+          test -f source/Bullet-Storm-Flyer/scripts/generate_android_icons.py
+          test -f source/Bullet-Storm-Flyer/scripts/set_android_landscape.py
+          test -f source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -61,9 +69,9 @@ jobs:
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter
         run: pnpm exec cap add android
 
-      - name: Lock Android to landscape
+      - name: Lock Android to landscape fullscreen
         run: |
-          python source/Bullet-Storm-Flyer/scripts/set_android_landscape.py \
+          python3 source/Bullet-Storm-Flyer/scripts/set_android_landscape.py \
             source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/AndroidManifest.xml
 
       - name: Sync Android project
@@ -71,17 +79,38 @@ jobs:
         run: pnpm exec cap sync android
 
       - name: Install icon tooling
-        run: python -m pip install --quiet Pillow
+        run: python3 -m pip install --quiet Pillow
 
-      - name: Apply custom launcher icon
+      - name: Apply custom fighter plane launcher icon
         run: |
-          python source/Bullet-Storm-Flyer/scripts/generate_android_icons.py \
+          set -e
+
+          python3 source/Bullet-Storm-Flyer/scripts/generate_android_icons.py \
             --icon source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/public/app-icon.png \
             --res source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res
 
-      - name: Verify launcher icon and manifest
+      - name: Remove default Android launcher icon override
         run: |
           set -e
+
+          RES="source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main/res"
+
+          rm -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
+          rm -f "$RES/drawable-anydpi/ic_launcher_foreground.xml"
+          rm -f "$RES/drawable/ic_launcher_foreground.xml"
+
+          test -f "$RES/drawable-nodpi/ic_launcher_foreground.png"
+
+          test ! -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
+          test ! -f "$RES/drawable-anydpi/ic_launcher_foreground.xml"
+          test ! -f "$RES/drawable/ic_launcher_foreground.xml"
+
+          echo "Old Android vector launcher icon removed."
+
+      - name: Verify custom launcher icon and manifest
+        run: |
+          set -e
+
           APP="source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/src/main"
           RES="$APP/res"
 
@@ -91,16 +120,23 @@ jobs:
           done
 
           test -f "$RES/drawable-nodpi/ic_launcher_foreground.png"
+          test -f "$RES/drawable/ic_launcher_background.xml"
           test -f "$RES/mipmap-anydpi-v26/ic_launcher.xml"
           test -f "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          test ! -f "$RES/drawable-anydpi-v24/ic_launcher_foreground.xml"
 
-          grep -q '@drawable/ic_launcher_foreground' "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          grep -q '@drawable/ic_launcher_foreground' "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          grep -q '@mipmap/ic_launcher' "$APP/AndroidManifest.xml"
-          grep -q '@mipmap/ic_launcher_round' "$APP/AndroidManifest.xml"
+          grep -q '@drawable/ic_launcher_foreground' \
+            "$RES/mipmap-anydpi-v26/ic_launcher.xml"
 
-          echo "Custom launcher icon verified."
+          grep -q '@drawable/ic_launcher_foreground' \
+            "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+
+          grep -q '@mipmap/ic_launcher' \
+            "$APP/AndroidManifest.xml"
+
+          grep -q '@mipmap/ic_launcher_round' \
+            "$APP/AndroidManifest.xml"
+
+          echo "Custom launcher icon verified successfully."
 
       - name: Build debug APK
         working-directory: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android
@@ -109,7 +145,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: BSF-4SEC-LOADING-CUSTOM-ICON
+          name: BSF-4SEC-LOADING-FINAL-CUSTOM-ICON
           path: source/Bullet-Storm-Flyer/artifacts/angry-birds-shooter/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
