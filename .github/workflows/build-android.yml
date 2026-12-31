@@ -7,7 +7,7 @@ on:
     branches:
       - game-development
     paths:
-      - 'Bullet-Storm-Flyer-20-CINEMATIC-BACKGROUNDS.zip'
+      - 'Bullet-Storm-Flyer-FINAL-ICON-V10.zip'
       - '.github/workflows/build-android.yml'
 
 permissions:
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -e
 
-          ZIP="Bullet-Storm-Flyer-20-CINEMATIC-BACKGROUNDS.zip"
+          ZIP="Bullet-Storm-Flyer-FINAL-ICON-V10.zip"
 
           test -f "$ZIP"
           mkdir -p source
